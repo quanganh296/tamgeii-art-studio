@@ -21,10 +21,11 @@
             <p class="hero__lead">
               Tâm Art Studio kết hợp tư duy minh họa hiện đại cùng công nghệ in Giclée 12 màu trên giấy cotton Hahnemühle 310gsm và tranh màu nước vẽ tay độc bản — dành riêng cho cộng đồng sưu tầm nghệ thuật tại Việt Nam.
             </p>
-            <div class="hero__cta">
+            <div class="hero__cta" style="margin-bottom:22px;">
               <a href="san-pham.html" class="btn btn--primary">Khám phá bộ sưu tập</a>
               <a href="lien-he.html?loai=commission" class="btn btn--outline">Đặt vẽ Commission riêng</a>
             </div>
+            <div id="home-auth-bar"></div>
             <div class="hero__stats">
               <div>
                 <div class="stat-item__num">2.400+</div>
@@ -143,6 +144,7 @@
   <script>
     (function () {
       const DATA = window.TAM_ART_DATA;
+      const AUTH = window.TamArtAuth;
       const UI = window.TamArtUI;
 
       UI.renderHeader("home");
@@ -150,6 +152,42 @@
       UI.renderTestimonialsSection("section-testimonials", { dark: true });
       UI.renderPartnersSection("section-partners");
       UI.renderFooter();
+
+      // Hiển thị nút Đăng nhập / Đăng ký ngay trên Trang Chủ nếu người dùng chưa đăng nhập
+      function renderHomeAuthBar() {
+        const bar = document.getElementById("home-auth-bar");
+        if (!bar) return;
+        const user = AUTH ? AUTH.getCurrentUser() : null;
+        if (!user) {
+          bar.innerHTML = `
+            <div class="home-auth-strip">
+              <div class="home-auth-strip__text">
+                <strong>Bạn chưa đăng nhập tài khoản thành viên?</strong>
+                <span>Đăng nhập hoặc đăng ký Tâm Art Club để giảm 10% đơn đầu &amp; lưu lịch sử đặt tranh.</span>
+              </div>
+              <div class="home-auth-strip__actions">
+                <a href="tai-khoan.html?tab=login" class="btn btn--outline btn--sm">Đăng nhập</a>
+                <a href="tai-khoan.html?tab=register" class="btn btn--dark btn--sm">Đăng ký</a>
+              </div>
+            </div>
+          `;
+        } else {
+          bar.innerHTML = `
+            <div class="home-auth-strip" style="border-left-color:var(--accent-gold);">
+              <div class="home-auth-strip__text">
+                <strong>Xin chào, ${user.name}!</strong>
+                <span>${user.tier} • Đã sẵn sàng đặt tranh &amp; theo dõi đơn hàng.</span>
+              </div>
+              <div class="home-auth-strip__actions">
+                <a href="tai-khoan.html" class="btn btn--outline btn--sm">Hồ sơ thành viên →</a>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      renderHomeAuthBar();
+      window.addEventListener("tamart:authchange", renderHomeAuthBar);
 
       const filterBox = document.getElementById("home-product-filters");
       const gridBox = document.getElementById("home-product-grid");

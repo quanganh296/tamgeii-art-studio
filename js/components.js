@@ -222,6 +222,7 @@
         return;
       }
       renderHeader(activeKey);
+      window.dispatchEvent(new CustomEvent("tamart:authchange"));
     }
 
     const headerLogoutBtn = document.getElementById("header-logout-btn");
