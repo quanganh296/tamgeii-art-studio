@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tin tức &amp; Tuyển dụng — Tâm Art Studio</title>
+  <meta name="description" content="Tổng hợp 4 bài tin tức triển lãm, kiến thức bảo quản tranh Fine Art, hậu trường xưởng vẽ và 1 tin tuyển dụng Họa sĩ Minh họa tại Tâm Art Studio.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <!-- PAGE BANNER -->
+    <section class="page-banner">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="index.html">Trang Chủ</a>
+          <span>/</span>
+          <span>Tin tức / Tuyển dụng</span>
+        </div>
+        <h1>Tin tức &amp; Tuyển dụng</h1>
+        <p>Cập nhật sự kiện triển lãm fanart, bí quyết bảo quản tranh nghệ thuật, hậu trường phòng in Giclée và cơ hội gia nhập đội ngũ họa sĩ Tâm Art Studio.</p>
+      </div>
+    </section>
+
+    <!-- NEWS & RECRUITMENT + LEFT PRESS SIDEBAR -->
+    <section class="section">
+      <div class="container">
+        <div class="layout-sidebar-left">
+          <!-- Cột trái: Báo chí nói về chúng tôi -->
+          <aside class="sidebar-sticky" aria-label="Báo chí nói về chúng tôi">
+            <div class="sidebar-box">
+              <h2 class="sidebar-box__title">
+                <span>Báo chí nói về chúng tôi</span>
+              </h2>
+              <div class="press-list" id="press-list"></div>
+            </div>
+
+            <div class="sidebar-box sidebar-box--dark">
+              <span class="badge badge--recruitment" style="margin-bottom:12px;">Đang tuyển dụng</span>
+              <h3 style="font-size:1.18rem;margin-bottom:8px;">Tìm kiếm Họa sĩ Fanart / Digital Painting</h3>
+              <p style="font-size:0.85rem;color:var(--ink-on-dark-muted);margin-bottom:16px;">
+                Thu nhập 14 – 24 triệu/tháng + % doanh số bản in giới hạn. Nhận cả Full-time &amp; Freelance.
+              </p>
+              <a href="chi-tiet-tin-tuc.html?id=td-01" class="btn btn--primary btn--sm btn--full">Xem JD &amp; Nộp Portfolio →</a>
+            </div>
+          </aside>
+
+          <!-- Cột phải: Danh mục show tất cả mục tin tức (4 tin tức + 1 tuyển dụng) -->
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px;">
+              <div class="filter-pills" id="news-filter-pills" style="margin-bottom:0;">
+                <button type="button" class="pill-btn is-active" data-type="all">Tất cả bài viết (5)</button>
+                <button type="button" class="pill-btn" data-type="news">Tin tức (4)</button>
+                <button type="button" class="pill-btn" data-type="recruitment">Tuyển dụng (1)</button>
+              </div>
+              <span id="news-count-label" style="font-family:var(--font-mono);font-size:0.78rem;color:var(--ink-muted);">KPI: 4 TIN TỨC • 1 TUYỂN DỤNG</span>
+            </div>
+
+            <div class="news-grid news-grid--2" id="news-catalog-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.4 K/H NÓI VỀ CHÚNG TÔI -->
+    <div id="section-testimonials"></div>
+
+    <!-- 1.5 ĐỐI TÁC CỦA CHÚNG TÔI -->
+    <div id="section-partners"></div>
+  </main>
+
+  <!-- 1.6 FOOTER -->
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    (function () {
+      const DATA = window.TAM_ART_DATA;
+      const UI = window.TamArtUI;
+
+      UI.renderHeader("news");
+      UI.renderTestimonialsSection("section-testimonials", { dark: true });
+      UI.renderPartnersSection("section-partners");
+      UI.renderFooter();
+
+      // Render Press Sidebar ("Báo chí nói về chúng tôi")
+      const pressEl = document.getElementById("press-list");
+      pressEl.innerHTML = DATA.pressMentions
+        .map(
+          (item) => `
+          <article class="press-item">
+            <div class="press-item__pub">
+              <span class="press-item__outlet">${item.outlet}</span>
+              <span class="press-item__date">${item.date}</span>
+            </div>
+            <h3 class="press-item__headline">${item.headline}</h3>
+            <p class="press-item__quote">${item.quote}</p>
+          </article>
+        `
+        )
+        .join("");
+
+      // Render News + Recruitment Grid
+      const gridEl = document.getElementById("news-catalog-grid");
+      const pillsEl = document.getElementById("news-filter-pills");
+      let activeType = "all";
+
+      function renderArticles() {
+        const items =
+          activeType === "all"
+            ? DATA.articles
+            : DATA.articles.filter((a) => a.type === activeType);
+        gridEl.innerHTML = items.map(UI.buildNewsCard).join("");
+      }
+
+      pillsEl.querySelectorAll(".pill-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeType = btn.getAttribute("data-type");
+          pillsEl.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          renderArticles();
+        });
+      });
+
+      renderArticles();
+    })();
+  </script>
+</body>
+</html>
+

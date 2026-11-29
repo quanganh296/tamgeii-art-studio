@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chi tiết bài viết — Tâm Art Studio</title>
+  <meta name="description" content="Đọc bài viết tin tức triển lãm, kiến thức tranh Fine Art và thông tin tuyển dụng họa sĩ minh họa tại Tâm Art Studio.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="page-banner" style="padding:44px 0 40px;">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="index.html">Trang Chủ</a>
+          <span>/</span>
+          <a href="tin-tuc.html">Tin tức / Tuyển dụng</a>
+          <span>/</span>
+          <span id="art-crumb">Bài viết</span>
+        </div>
+        <div id="art-badge-wrap" style="margin-bottom:14px;"></div>
+        <h1 id="art-title" style="max-width:900px;font-size:clamp(1.85rem,3.4vw,2.8rem);"></h1>
+        <div id="art-meta" style="display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;font-family:var(--font-mono);font-size:0.78rem;color:var(--ink-on-dark-muted);"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="layout-sidebar-left">
+          <!-- Cột trái: Báo chí nói về chúng tôi + Bài viết liên quan -->
+          <aside class="sidebar-sticky">
+            <div class="sidebar-box">
+              <h2 class="sidebar-box__title"><span>Báo chí nói về chúng tôi</span></h2>
+              <div class="press-list" id="detail-press-list"></div>
+            </div>
+
+            <div class="sidebar-box">
+              <h3 class="sidebar-box__title" style="font-size:1.05rem;">Bài viết khác</h3>
+              <div class="mini-feature-list" id="related-articles-list"></div>
+            </div>
+          </aside>
+
+          <!-- Cột phải: Nội dung chi tiết bài viết -->
+          <article class="prose" id="article-content-root"></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.4 K/H NÓI VỀ CHÚNG TÔI -->
+    <div id="section-testimonials"></div>
+  </main>
+
+  <!-- 1.6 FOOTER -->
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    (function () {
+      const DATA = window.TAM_ART_DATA;
+      const UI = window.TamArtUI;
+
+      UI.renderHeader("news");
+      UI.renderTestimonialsSection("section-testimonials", { dark: true });
+      UI.renderFooter();
+
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id") || "tt-01";
+      const article = DATA.articles.find((a) => a.id === id) || DATA.articles[0];
+      const isJob = article.type === "recruitment";
+
+      document.title = `${article.title} — Tâm Art Studio`;
+      document.getElementById("art-crumb").textContent = isJob ? "Tin tuyển dụng" : "Tin tức";
+      document.getElementById("art-badge-wrap").innerHTML = `<span class="badge ${
+        isJob ? "badge--recruitment" : "badge--vermilion"
+      }">${article.typeLabel}</span>`;
+      document.getElementById("art-title").textContent = article.title;
+      document.getElementById("art-meta").innerHTML = `
+        <span>NGÀY ĐĂNG: ${article.date}</span>
+        <span>TÁC GIẢ: ${article.author}</span>
+        <span>${article.readTime}</span>
+      `;
+
+      const jobHighlightBox = isJob
+        ? `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;padding:22px;background:#F1F8FA;border:1px solid rgba(22,78,99,0.22);border-radius:var(--radius-xs);margin-bottom:28px;">
+          <div>
+            <div style="font-family:var(--font-mono);font-size:0.72rem;color:#164E63;text-transform:uppercase;font-weight:700;">Thu nhập</div>
+            <div style="font-weight:700;color:var(--ink-primary);margin-top:4px;">${article.salary}</div>
+          </div>
+          <div>
+            <div style="font-family:var(--font-mono);font-size:0.72rem;color:#164E63;text-transform:uppercase;font-weight:700;">Hình thức &amp; Địa điểm</div>
+            <div style="font-weight:700;color:var(--ink-primary);margin-top:4px;">${article.location}</div>
+          </div>
+          <div>
+            <div style="font-family:var(--font-mono);font-size:0.72rem;color:#164E63;text-transform:uppercase;font-weight:700;">Hạn nộp hồ sơ</div>
+            <div style="font-weight:700;color:var(--accent-vermilion);margin-top:4px;">${article.deadline}</div>
+          </div>
+        </div>
+      `
+        : "";
+
+      const applyFormHtml = isJob
+        ? `
+        <div class="form-card" style="margin-top:36px;" id="apply-section">
+          <div class="eyebrow">Nộp hồ sơ nhanh</div>
+          <h3 style="margin-top:0;font-size:1.5rem;">Ứng tuyển vị trí Họa sĩ Fanart / Digital Painting</h3>
+          <p style="font-size:0.9rem;">Gửi link Portfolio (ArtStation, Pixiv, Behance hoặc Google Drive) — phòng nhân sự sẽ phản hồi trong 48 giờ.</p>
+          <form id="job-apply-form" novalidate>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="cv-name">Họ và tên <span class="req">*</span></label>
+                <input type="text" id="cv-name" class="form-control" placeholder="Nguyễn Minh Anh" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="cv-email">Email liên hệ <span class="req">*</span></label>
+                <input type="email" id="cv-email" class="form-control" placeholder="artist@email.com" required>
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="cv-phone">Số điện thoại <span class="req">*</span></label>
+                <input type="tel" id="cv-phone" class="form-control" placeholder="09xx xxx xxx" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="cv-mode">Hình thức mong muốn</label>
+                <select id="cv-mode" class="form-control">
+                  <option>Full-time (Quận 1 / Hybrid)</option>
+                  <option>Freelance theo dự án &amp; Commission</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cv-portfolio">Link Portfolio tác phẩm <span class="req">*</span></label>
+              <input type="url" id="cv-portfolio" class="form-control" placeholder="https://artstation.com/... hoặc link Google Drive" required>
+            </div>
+            <button type="submit" class="btn btn--primary">Gửi hồ sơ ứng tuyển</button>
+            <div id="apply-alert" class="form-alert" role="status"></div>
+          </form>
+        </div>
+      `
+        : "";
+
+      document.getElementById("article-content-root").innerHTML = `
+        <div class="gallery-showcase" style="margin-bottom:28px;">
+          <img src="${article.image}" alt="${article.title}" style="width:100%;max-height:460px;object-fit:cover;border-radius:2px;">
+        </div>
+        ${jobHighlightBox}
+        <p style="font-size:1.12rem;font-weight:500;color:var(--ink-primary);margin-bottom:22px;">${article.excerpt}</p>
+        ${article.contentHtml}
+        ${applyFormHtml}
+        <div style="margin-top:36px;padding-top:24px;border-top:1px solid var(--border-subtle);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+          <a href="tin-tuc.html" class="btn btn--outline btn--sm">← Quay lại trang Tin tức / Tuyển dụng</a>
+          <a href="san-pham.html" class="btn btn--dark btn--sm">Xem bộ sưu tập 5 sản phẩm →</a>
+        </div>
+      `;
+
+      if (isJob) {
+        const applyForm = document.getElementById("job-apply-form");
+        const alertEl = document.getElementById("apply-alert");
+        applyForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const name = document.getElementById("cv-name").value.trim();
+          const email = document.getElementById("cv-email").value.trim();
+          const phone = document.getElementById("cv-phone").value.trim();
+          const portfolio = document.getElementById("cv-portfolio").value.trim();
+          if (!name || !email || !phone || !portfolio) {
+            alertEl.className = "form-alert is-error";
+            alertEl.textContent = "Vui lòng điền đầy đủ Họ tên, Email, Số điện thoại và Link Portfolio.";
+            return;
+          }
+          alertEl.className = "form-alert is-success";
+          alertEl.innerHTML = `<strong>Đã tiếp nhận hồ sơ!</strong> Cảm ơn <strong>${name}</strong> đã ứng tuyển vào Tâm Art Studio. Chúng tôi sẽ xem Portfolio và liên hệ qua email <strong>${email}</strong> sớm nhất.`;
+          UI.showToast("Nộp hồ sơ ứng tuyển thành công!");
+          applyForm.reset();
+        });
+      }
+
+      // Render Press Sidebar
+      document.getElementById("detail-press-list").innerHTML = DATA.pressMentions
+        .map(
+          (item) => `
+          <div class="press-item">
+            <div class="press-item__pub">
+              <span class="press-item__outlet">${item.outlet}</span>
+              <span class="press-item__date">${item.date}</span>
+            </div>
+            <div class="press-item__headline">${item.headline}</div>
+          </div>
+        `
+        )
+        .join("");
+
+      // Render Related Articles
+      const related = DATA.articles.filter((a) => a.id !== article.id);
+      document.getElementById("related-articles-list").innerHTML = related
+        .map(
+          (a) => `
+          <div class="mini-feature">
+            <a href="chi-tiet-tin-tuc.html?id=${a.id}">
+              <img src="${a.image}" alt="${a.title}" class="mini-feature__thumb" loading="lazy">
+            </a>
+            <div>
+              <div class="mini-feature__tag">${a.type === "recruitment" ? "Tuyển dụng" : "Tin tức"}</div>
+              <a href="chi-tiet-tin-tuc.html?id=${a.id}" class="mini-feature__title">${a.title}</a>
+              <div class="mini-feature__price">${a.date}</div>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    })();
+  </script>
+</body>
+</html>
+

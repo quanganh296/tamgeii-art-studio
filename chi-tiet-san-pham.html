@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chi tiết sản phẩm — Tâm Art Studio</title>
+  <meta name="description" content="Chi tiết tác phẩm tranh vẽ Fanart & Fine Art Print tại Tâm Art Studio — chọn phiên bản khung tranh, kích thước và đặt hàng trực tuyến.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="page-banner" style="padding:36px 0 34px;">
+      <div class="container">
+        <div class="breadcrumb" id="pd-breadcrumb">
+          <a href="index.html">Trang Chủ</a>
+          <span>/</span>
+          <a href="san-pham.html">Sản phẩm</a>
+          <span>/</span>
+          <span id="pd-crumb-title">Chi tiết tác phẩm</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container" id="product-detail-root"></div>
+    </section>
+
+    <!-- SẢN PHẨM LIÊN QUAN -->
+    <section class="section section--stone">
+      <div class="container">
+        <div class="section-header" style="margin-bottom:32px;">
+          <div class="section-header__copy">
+            <div class="eyebrow">Khám phá thêm</div>
+            <h2 class="section-title" style="font-size:clamp(1.65rem,2.8vw,2.2rem);">Các tác phẩm khác trong bộ sưu tập</h2>
+          </div>
+          <a href="san-pham.html" class="btn btn--outline btn--sm">Xem tất cả 5 sản phẩm →</a>
+        </div>
+        <div class="product-grid" id="related-products-grid"></div>
+      </div>
+    </section>
+
+    <!-- 1.5 ĐỐI TÁC CỦA CHÚNG TÔI -->
+    <div id="section-partners"></div>
+  </main>
+
+  <!-- 1.6 FOOTER -->
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    (function () {
+      const DATA = window.TAM_ART_DATA;
+      const UI = window.TamArtUI;
+
+      UI.renderHeader("products");
+      UI.renderPartnersSection("section-partners");
+      UI.renderFooter();
+
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id") || "sp-01";
+      const product = DATA.products.find((p) => p.id === id) || DATA.products[0];
+
+      document.title = `${product.title} — Tâm Art Studio`;
+      document.getElementById("pd-crumb-title").textContent = product.title;
+
+      let selectedVariantIdx = 0;
+      let frameStyle = "black";
+
+      const root = document.getElementById("product-detail-root");
+
+      function renderDetail() {
+        const activeVariant = product.variants[selectedVariantIdx];
+        const specsRows = Object.entries(product.specs)
+          .map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`)
+          .join("");
+
+        root.innerHTML = `
+          <div class="product-detail-grid">
+            <!-- Left: Artwork Frame Stage -->
+            <div class="artwork-stage">
+              <div class="artwork-frame artwork-frame--${frameStyle}" id="live-artwork-frame">
+                <img src="${product.image}" alt="${product.title}">
+              </div>
+              <div class="frame-switcher" role="group" aria-label="Xem thử khung tranh">
+                <button type="button" class="pill-btn ${frameStyle === "black" ? "is-active" : ""}" data-frame="black">Khung Đen Bảo Tàng</button>
+                <button type="button" class="pill-btn ${frameStyle === "oak" ? "is-active" : ""}" data-frame="oak">Khung Gỗ Sồi Tự Nhiên</button>
+                <button type="button" class="pill-btn ${frameStyle === "unframed" ? "is-active" : ""}" data-frame="unframed">Bản In Không Khung</button>
+              </div>
+              <p style="font-size:0.78rem;color:var(--ink-muted);margin-top:12px;text-align:center;">
+                Nhấn các nút trên để xem trước tác phẩm với từng kiểu khung trưng bày thực tế
+              </p>
+            </div>
+
+            <!-- Right: Product Details & Order Actions -->
+            <div>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+                <span class="badge badge--vermilion">${product.categoryLabel}</span>
+                <span class="badge badge--gold">${product.edition}</span>
+                <span class="badge">MÃ: ${product.code}</span>
+              </div>
+
+              <h1 style="font-size:clamp(1.85rem,3vw,2.55rem);margin-bottom:10px;">${product.title}</h1>
+              <p style="font-size:1rem;color:var(--ink-secondary);margin-bottom:20px;">${product.subtitle}</p>
+
+              <div style="font-family:var(--font-mono);font-size:1.75rem;font-weight:700;color:var(--accent-vermilion);margin-bottom:18px;" id="live-price">
+                ${activeVariant.priceText}
+              </div>
+
+              <div style="margin-bottom:8px;font-size:0.86rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-muted);">
+                Chọn phiên bản &amp; kích thước
+              </div>
+              <div class="variant-selector" id="variant-selector">
+                ${product.variants
+                  .map(
+                    (v, i) => `
+                  <button type="button" class="variant-btn ${i === selectedVariantIdx ? "is-active" : ""}" data-variant="${i}">
+                    <strong>${v.label}</strong>
+                    <span>${v.priceText}</span>
+                  </button>
+                `
+                  )
+                  .join("")}
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:28px;">
+                <button type="button" class="btn btn--primary" id="btn-add-detail" style="flex:1;min-width:200px;">
+                  Thêm vào giỏ đặt tranh
+                </button>
+                <a href="lien-he.html?sanpham=${encodeURIComponent(
+                  `${product.title} — ${activeVariant.label}`
+                )}" class="btn btn--dark" style="flex:1;min-width:180px;">
+                  Đặt mua nhanh →
+                </a>
+              </div>
+
+              <table class="spec-table" aria-label="Thông số kỹ thuật tác phẩm">
+                <tbody>${specsRows}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style="margin-top:56px;padding-top:44px;border-top:1px solid var(--border-subtle);max-width:860px;" class="prose">
+            <div class="eyebrow">Bài viết chi tiết về tác phẩm</div>
+            <h2>Câu chuyện sáng tác &amp; Giá trị sưu tầm</h2>
+            ${product.articleHtml}
+          </div>
+        `;
+
+        // Frame switcher events
+        root.querySelectorAll("[data-frame]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            frameStyle = btn.getAttribute("data-frame");
+            const frameEl = document.getElementById("live-artwork-frame");
+            frameEl.className = `artwork-frame artwork-frame--${frameStyle}`;
+            root.querySelectorAll("[data-frame]").forEach((b) => b.classList.remove("is-active"));
+            btn.classList.add("is-active");
+          });
+        });
+
+        // Variant switcher events
+        root.querySelectorAll("[data-variant]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectedVariantIdx = Number(btn.getAttribute("data-variant"));
+            renderDetail();
+          });
+        });
+
+        // Add to cart
+        document.getElementById("btn-add-detail").addEventListener("click", () => {
+          UI.addToCart(product.id, activeVariant.label, activeVariant.price);
+        });
+      }
+
+      renderDetail();
+
+      // Related products
+      const related = DATA.products.filter((p) => p.id !== product.id).slice(0, 3);
+      const relatedEl = document.getElementById("related-products-grid");
+      relatedEl.innerHTML = related.map(UI.buildProductCard).join("");
+      UI.bindQuickAddButtons(relatedEl);
+    })();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Liên hệ — Tâm Art Studio</title>
+  <meta name="description" content="Thông tin liên hệ, bản đồ chỉ đường đến phòng tranh Tâm Art Studio và biểu mẫu đặt mua tranh Fanart hoặc đặt vẽ Commission theo yêu cầu.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <!-- PAGE BANNER -->
+    <section class="page-banner">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="index.html">Trang Chủ</a>
+          <span>/</span>
+          <span>Liên hệ</span>
+        </div>
+        <h1>Liên hệ với Tâm Art Studio</h1>
+        <p>Ghé thăm phòng trưng bày tại Quận 1 hoặc gửi thông tin nhu cầu qua biểu mẫu bên trái — đội ngũ tư vấn &amp; họa sĩ sẽ phản hồi trong vòng 2 giờ làm việc.</p>
+      </div>
+    </section>
+
+    <!-- CONTACT SECTION: LEFT FORM + RIGHT INFO & MAP -->
+    <section class="section">
+      <div class="container">
+        <div class="contact-grid">
+          <!-- Cột trái: Form điền thông tin khách hàng -->
+          <div class="form-card">
+            <div class="eyebrow">Cột trái • Form thông tin khách hàng</div>
+            <h2 style="font-size:1.7rem;margin-bottom:8px;">Gửi yêu cầu đặt tranh hoặc tư vấn</h2>
+            <p style="font-size:0.93rem;color:var(--ink-secondary);margin-bottom:24px;">
+              Vui lòng để lại thông tin liên hệ và nội dung nhu cầu của bạn (mua bản in có sẵn, đặt vẽ Commission hay hợp tác triển lãm).
+            </p>
+
+            <form id="contact-form" novalidate>
+              <div class="form-group">
+                <label class="form-label" for="kh-name">Họ và tên <span class="req">*</span></label>
+                <input type="text" id="kh-name" name="name" class="form-control" placeholder="Ví dụ: Nguyễn Văn An" required>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="kh-email">Email <span class="req">*</span></label>
+                  <input type="email" id="kh-email" name="email" class="form-control" placeholder="ban@email.com" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="kh-phone">Số điện thoại <span class="req">*</span></label>
+                  <input type="tel" id="kh-phone" name="phone" class="form-control" placeholder="09xx xxx xxx" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="kh-topic">Nhu cầu quan tâm</label>
+                <select id="kh-topic" name="topic" class="form-control">
+                  <option value="print">Đặt mua tranh in Fanart / Fine Art có sẵn</option>
+                  <option value="commission">Đặt vẽ Fanart / Chibi Commission theo yêu cầu</option>
+                  <option value="partner">Hợp tác triển lãm / Đơn hàng số lượng lớn</option>
+                  <option value="career">Ứng tuyển vị trí Họa sĩ Minh họa</option>
+                  <option value="other">Tư vấn chọn khung &amp; hỗ trợ khác</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="kh-message">Nội dung nhu cầu <span class="req">*</span></label>
+                <textarea id="kh-message" name="message" class="form-control" placeholder="Nhập tên bức tranh, kích thước mong muốn, ý tưởng nhân vật Commission hoặc câu hỏi của bạn..." required></textarea>
+              </div>
+
+              <button type="submit" class="btn btn--primary btn--full">Gửi thông tin liên hệ</button>
+              <div id="contact-alert" class="form-alert" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+
+          <!-- Cột phải: Thông tin liên hệ (Tên DN, Đ/c, Mail, Đth) + Bản đồ hướng dẫn KH đến DN -->
+          <div>
+            <div class="contact-info-card">
+              <div class="eyebrow">Thông tin liên hệ doanh nghiệp</div>
+              <h2 style="font-size:1.55rem;">Tâm Art Studio — Phòng trưng bày &amp; Print Lab</h2>
+              <ul class="info-list" id="company-info-list"></ul>
+            </div>
+
+            <div class="map-card">
+              <div class="map-card__header">
+                <div>
+                  <strong style="display:block;font-size:0.95rem;">Bản đồ hướng dẫn khách hàng đến DN</strong>
+                  <span style="font-size:0.8rem;color:var(--ink-muted);">Có chỗ gửi xe máy &amp; ô tô ngay trước tòa nhà</span>
+                </div>
+                <a id="map-direct-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">Mở Google Maps ↗</a>
+              </div>
+              <iframe
+                id="company-map-iframe"
+                title="Bản đồ chỉ đường đến Tâm Art Studio tại 128 Nguyễn Đình Chiểu, Quận 1, TP.HCM"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                allowfullscreen>
+              </iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.4 K/H NÓI VỀ CHÚNG TÔI (Đúng cấu trúc PDF cột Liên hệ) -->
+    <div id="section-testimonials"></div>
+  </main>
+
+  <!-- 1.6 FOOTER -->
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    (function () {
+      const DATA = window.TAM_ART_DATA;
+      const UI = window.TamArtUI;
+      const c = DATA.company;
+
+      UI.renderHeader("contact");
+      UI.renderTestimonialsSection("section-testimonials", { dark: true });
+      UI.renderFooter();
+
+      // Populate company info
+      document.getElementById("company-info-list").innerHTML = `
+        <li>
+          <span class="info-list__label">Tên DN</span>
+          <span class="info-list__value">${c.legalName}</span>
+        </li>
+        <li>
+          <span class="info-list__label">Địa chỉ</span>
+          <span class="info-list__value">${c.address}</span>
+        </li>
+        <li>
+          <span class="info-list__label">Email</span>
+          <span class="info-list__value"><a href="mailto:${c.email}" style="color:var(--accent-vermilion);">${c.email}</a></span>
+        </li>
+        <li>
+          <span class="info-list__label">Điện thoại</span>
+          <span class="info-list__value"><a href="${c.hotlineHref}" style="color:var(--accent-vermilion);font-family:var(--font-mono);">${c.phone}</a></span>
+        </li>
+        <li>
+          <span class="info-list__label">Giờ mở cửa</span>
+          <span class="info-list__value">${c.hours}</span>
+        </li>
+      `;
+
+      document.getElementById("company-map-iframe").src = c.mapEmbedUrl;
+      document.getElementById("map-direct-link").href = c.mapDirectUrl;
+
+      // Pre-fill from query params (e.g., from Cart Drawer or Product Detail)
+      const params = new URLSearchParams(window.location.search);
+      const topicParam = params.get("loai");
+      const productParam = params.get("sanpham");
+      const topicSelect = document.getElementById("kh-topic");
+      const msgBox = document.getElementById("kh-message");
+
+      if (topicParam && [...topicSelect.options].some((o) => o.value === topicParam)) {
+        topicSelect.value = topicParam;
+      }
+      if (productParam) {
+        msgBox.value = `Tôi muốn đặt mua / tư vấn chi tiết về tác phẩm:\n- ${productParam}\n\nXin hãy liên hệ báo giá vận chuyển và thời gian giao hàng giúp tôi.`;
+      }
+
+      // Form validation & submit feedback
+      const form = document.getElementById("contact-form");
+      const alertBox = document.getElementById("contact-alert");
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const name = document.getElementById("kh-name").value.trim();
+        const email = document.getElementById("kh-email").value.trim();
+        const phone = document.getElementById("kh-phone").value.trim();
+        const message = msgBox.value.trim();
+
+        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        const phoneDigits = phone.replace(/\D/g, "");
+
+        if (!name || !email || !phone || !message) {
+          alertBox.className = "form-alert is-error";
+          alertBox.textContent = "Vui lòng điền đầy đủ Họ và tên, Email, Số điện thoại và Nội dung nhu cầu.";
+          return;
+        }
+        if (!emailOk) {
+          alertBox.className = "form-alert is-error";
+          alertBox.textContent = "Địa chỉ Email chưa đúng định dạng. Vui lòng kiểm tra lại.";
+          return;
+        }
+        if (phoneDigits.length < 9 || phoneDigits.length > 11) {
+          alertBox.className = "form-alert is-error";
+          alertBox.textContent = "Số điện thoại cần gồm 9 đến 11 chữ số hợp lệ tại Việt Nam.";
+          return;
+        }
+
+        alertBox.className = "form-alert is-success";
+        alertBox.innerHTML = `<strong>Gửi yêu cầu thành công!</strong> Cảm ơn <strong>${name}</strong>. Tâm Art Studio đã ghi nhận nhu cầu của bạn và sẽ liên hệ qua số <strong>${phone}</strong> hoặc email <strong>${email}</strong> trong thời gian sớm nhất.`;
+        UI.showToast("Đã gửi thông tin liên hệ tới Tâm Art Studio!");
+        form.reset();
+      });
+    })();
+  </script>
+</body>
+</html>
+

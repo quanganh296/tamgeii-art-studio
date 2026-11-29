@@ -1,0 +1,12 @@
+# Tài liệu đề bài gốc (không đẩy lên website triển khai)
+*.pdf
+*.xlsx
+
+# Hệ điều hành & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+_site/
+

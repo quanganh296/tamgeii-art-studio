@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sản phẩm — Tâm Art Studio</title>
+  <meta name="description" content="Danh mục toàn bộ 5 dòng sản phẩm tranh vẽ Fanart Anime, Fanart Game, Tranh màu nước vẽ tay và dịch vụ Chibi Commission tại Tâm Art Studio.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <!-- PAGE BANNER -->
+    <section class="page-banner">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="index.html">Trang Chủ</a>
+          <span>/</span>
+          <span>Sản phẩm</span>
+        </div>
+        <h1>Danh mục Tranh Vẽ Fanart</h1>
+        <p>Khám phá trọn bộ 5 tác phẩm &amp; gói dịch vụ chủ lực của Tâm Art Studio. Chọn danh mục con bên trái để lọc theo phong cách yêu thích.</p>
+      </div>
+    </section>
+
+    <!-- CATALOG WITH LEFT SUB-CATEGORY SIDEBAR -->
+    <section class="section">
+      <div class="container">
+        <div class="layout-sidebar-left">
+          <!-- Cột trái: Xuất hiện từng danh mục con SP -->
+          <aside class="sidebar-sticky" aria-label="Danh mục con sản phẩm">
+            <div class="sidebar-box">
+              <h2 class="sidebar-box__title">
+                <span>Danh mục con sản phẩm</span>
+              </h2>
+
+              <div class="search-input-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="search" id="product-search" placeholder="Tìm tên tranh, mã sản phẩm..." aria-label="Tìm kiếm sản phẩm">
+              </div>
+
+              <ul class="cat-list" id="subcategory-list"></ul>
+            </div>
+
+            <div class="sidebar-box">
+              <h3 class="sidebar-box__title" style="font-size:1.02rem;">Sắp xếp hiển thị</h3>
+              <select id="product-sort" class="form-control" aria-label="Sắp xếp sản phẩm">
+                <option value="default">Mặc định (Nổi bật trước)</option>
+                <option value="price-asc">Giá: Thấp đến Cao</option>
+                <option value="price-desc">Giá: Cao đến Thấp</option>
+              </select>
+            </div>
+
+            <div class="sidebar-box sidebar-box--dark">
+              <div class="eyebrow" style="margin-bottom:8px;">Cam kết Print Lab</div>
+              <h3 style="font-size:1.1rem;margin-bottom:8px;">Bảo hành vận chuyển 100%</h3>
+              <p style="font-size:0.84rem;color:var(--ink-on-dark-muted);margin-bottom:16px;">
+                Miễn phí in mới &amp; đổi khung ngay lập tức nếu tác phẩm có bất kỳ trầy xước nào khi đến tay bạn.
+              </p>
+              <a href="lien-he.html" class="btn btn--primary btn--sm btn--full">Cần tư vấn chọn khung?</a>
+            </div>
+          </aside>
+
+          <!-- Cột phải: Danh mục show tất cả SP -->
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px;padding-bottom:14px;border-bottom:1px solid var(--border-subtle);">
+              <div>
+                <strong id="catalog-heading" style="font-family:var(--font-serif);font-size:1.35rem;">Tất cả sản phẩm</strong>
+                <span id="catalog-count" style="display:block;font-size:0.85rem;color:var(--ink-muted);margin-top:2px;">Đang hiển thị 5 tác phẩm</span>
+              </div>
+              <a href="lien-he.html?loai=commission" class="btn btn--outline btn--sm">Đặt vẽ theo yêu cầu riêng →</a>
+            </div>
+
+            <div class="product-grid product-grid--2" id="catalog-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.5 ĐỐI TÁC CỦA CHÚNG TÔI (Đúng cấu trúc PDF cột Sản phẩm) -->
+    <div id="section-partners"></div>
+  </main>
+
+  <!-- 1.6 FOOTER -->
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    (function () {
+      const DATA = window.TAM_ART_DATA;
+      const UI = window.TamArtUI;
+
+      UI.renderHeader("products");
+      UI.renderPartnersSection("section-partners");
+      UI.renderFooter();
+
+      const params = new URLSearchParams(window.location.search);
+      let activeCat = params.get("cat") || "all";
+      if (!DATA.productCategories.some((c) => c.id === activeCat)) {
+        activeCat = "all";
+      }
+      let searchTerm = "";
+      let sortBy = "default";
+
+      const catListEl = document.getElementById("subcategory-list");
+      const gridEl = document.getElementById("catalog-grid");
+      const headingEl = document.getElementById("catalog-heading");
+      const countEl = document.getElementById("catalog-count");
+      const searchInput = document.getElementById("product-search");
+      const sortSelect = document.getElementById("product-sort");
+
+      function getCategoryCount(catId) {
+        if (catId === "all") return DATA.products.length;
+        return DATA.products.filter((p) => p.category === catId).length;
+      }
+
+      function renderSidebarCategories() {
+        catListEl.innerHTML = DATA.productCategories
+          .map(
+            (cat) => `
+            <li>
+              <button type="button" class="${cat.id === activeCat ? "is-active" : ""}" data-cat="${cat.id}">
+                <span>${cat.name}</span>
+                <span class="cat-count">${getCategoryCount(cat.id)}</span>
+              </button>
+            </li>
+          `
+          )
+          .join("");
+
+        catListEl.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeCat = btn.getAttribute("data-cat");
+            renderSidebarCategories();
+            renderCatalog();
+          });
+        });
+      }
+
+      function renderCatalog() {
+        let items = DATA.products.slice();
+        if (activeCat !== "all") {
+          items = items.filter((p) => p.category === activeCat);
+        }
+        if (searchTerm.trim()) {
+          const q = searchTerm.trim().toLowerCase();
+          items = items.filter(
+            (p) =>
+              p.title.toLowerCase().includes(q) ||
+              p.code.toLowerCase().includes(q) ||
+              p.categoryLabel.toLowerCase().includes(q) ||
+              p.shortDesc.toLowerCase().includes(q)
+          );
+        }
+        if (sortBy === "price-asc") {
+          items.sort((a, b) => a.price - b.price);
+        } else if (sortBy === "price-desc") {
+          items.sort((a, b) => b.price - a.price);
+        }
+
+        const activeObj = DATA.productCategories.find((c) => c.id === activeCat);
+        headingEl.textContent = activeObj ? activeObj.name : "Tất cả sản phẩm";
+        countEl.textContent = `Đang hiển thị ${items.length} trên tổng số ${DATA.products.length} tác phẩm`;
+
+        if (items.length === 0) {
+          gridEl.innerHTML = `
+            <div style="grid-column:1/-1;text-align:center;padding:56px 24px;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-xs);">
+              <h3 style="margin-bottom:8px;">Không tìm thấy tác phẩm phù hợp</h3>
+              <p style="color:var(--ink-secondary);margin-bottom:18px;">Thử tìm bằng từ khóa khác hoặc chọn danh mục “Tất cả sản phẩm”.</p>
+              <button type="button" class="btn btn--primary btn--sm" id="reset-catalog-btn">Hiển thị tất cả sản phẩm</button>
+            </div>
+          `;
+          document.getElementById("reset-catalog-btn").addEventListener("click", () => {
+            activeCat = "all";
+            searchTerm = "";
+            searchInput.value = "";
+            renderSidebarCategories();
+            renderCatalog();
+          });
+          return;
+        }
+
+        gridEl.innerHTML = items.map(UI.buildProductCard).join("");
+        UI.bindQuickAddButtons(gridEl);
+      }
+
+      searchInput.addEventListener("input", (e) => {
+        searchTerm = e.target.value;
+        renderCatalog();
+      });
+
+      sortSelect.addEventListener("change", (e) => {
+        sortBy = e.target.value;
+        renderCatalog();
+      });
+
+      renderSidebarCategories();
+      renderCatalog();
+    })();
+  </script>
+</body>
+</html>
+
