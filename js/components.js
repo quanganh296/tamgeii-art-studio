@@ -99,6 +99,50 @@
       )
       .join("");
 
+    const AUTH = window.TamArtAuth;
+    const currentUser = AUTH ? AUTH.getCurrentUser() : null;
+    const firstName = currentUser
+      ? currentUser.name.trim().split(/\s+/).slice(-1)[0]
+      : "";
+
+    const authDesktopHtml = currentUser
+      ? `
+        <div class="user-menu auth-desktop-only" id="header-user-menu">
+          <button type="button" class="user-pill" id="user-pill-btn" aria-expanded="false" aria-haspopup="menu">
+            <span class="user-pill__avatar">${AUTH.getInitials(currentUser.name)}</span>
+            <span>${firstName}</span>
+            <span aria-hidden="true" style="font-size:0.7rem;opacity:0.75;">▾</span>
+          </button>
+          <div class="user-dropdown" id="user-dropdown" role="menu">
+            <div class="user-dropdown__head">
+              <strong>${currentUser.name}</strong>
+              <span>${currentUser.email}</span>
+            </div>
+            <a href="tai-khoan.html" role="menuitem">Hồ sơ thành viên</a>
+            <a href="tai-khoan.html?panel=orders" role="menuitem">Lịch sử đặt tranh</a>
+            <button type="button" class="is-danger" id="header-logout-btn" role="menuitem">Đăng xuất</button>
+          </div>
+        </div>
+      `
+      : `
+        <a href="tai-khoan.html?tab=login" class="btn btn--outline btn--sm auth-desktop-only">Đăng nhập</a>
+        <a href="tai-khoan.html?tab=register" class="btn btn--primary btn--sm auth-desktop-only">Đăng ký</a>
+      `;
+
+    const authMobileHtml = currentUser
+      ? `
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:8px;">
+          <a href="tai-khoan.html" class="btn btn--dark btn--full">Tài khoản: ${currentUser.name}</a>
+          <button type="button" id="mobile-logout-btn" class="btn btn--outline btn--full">Đăng xuất</button>
+        </div>
+      `
+      : `
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border-subtle);display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <a href="tai-khoan.html?tab=login" class="btn btn--outline btn--full">Đăng nhập</a>
+          <a href="tai-khoan.html?tab=register" class="btn btn--primary btn--full">Đăng ký</a>
+        </div>
+      `;
+
     mount.innerHTML = `
       <header class="site-header">
         <div class="container header-inner">
@@ -124,7 +168,7 @@
               <span>Đặt tranh</span>
               <span class="cart-count" id="header-cart-count">0</span>
             </button>
-            <a href="lien-he.html?loai=commission" class="btn btn--primary btn--sm header-cta-desktop">Đặt vẽ Commission</a>
+            ${authDesktopHtml}
             <button type="button" class="mobile-toggle" id="mobile-nav-toggle" aria-label="Mở menu" aria-expanded="false">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -138,9 +182,7 @@
 
       <div class="mobile-menu" id="mobile-menu" aria-label="Menu di động">
         <ul>${navHtml}</ul>
-        <div style="margin-top:14px;">
-          <a href="lien-he.html?loai=commission" class="btn btn--primary btn--full">Đặt vẽ Fanart Commission</a>
-        </div>
+        ${authMobileHtml}
       </div>
 
       <div class="drawer-backdrop" id="cart-backdrop"></div>
@@ -156,6 +198,36 @@
         <div class="drawer__footer" id="cart-drawer-footer"></div>
       </aside>
     `;
+
+    // User dropdown & logout bindings
+    const pillBtn = document.getElementById("user-pill-btn");
+    const dropdown = document.getElementById("user-dropdown");
+    if (pillBtn && dropdown) {
+      pillBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = dropdown.classList.toggle("is-open");
+        pillBtn.setAttribute("aria-expanded", String(open));
+      });
+      document.addEventListener("click", () => {
+        dropdown.classList.remove("is-open");
+        pillBtn.setAttribute("aria-expanded", "false");
+      });
+    }
+
+    function handleHeaderLogout() {
+      if (AUTH) AUTH.logout();
+      showToast("Đã đăng xuất tài khoản.");
+      if (activeKey === "account") {
+        window.location.href = "tai-khoan.html";
+        return;
+      }
+      renderHeader(activeKey);
+    }
+
+    const headerLogoutBtn = document.getElementById("header-logout-btn");
+    const mobileLogoutBtn = document.getElementById("mobile-logout-btn");
+    if (headerLogoutBtn) headerLogoutBtn.addEventListener("click", handleHeaderLogout);
+    if (mobileLogoutBtn) mobileLogoutBtn.addEventListener("click", handleHeaderLogout);
 
     // Mobile toggle
     const toggleBtn = document.getElementById("mobile-nav-toggle");
@@ -450,6 +522,7 @@
                 <li><a href="san-pham.html">Sản phẩm (5 tác phẩm)</a></li>
                 <li><a href="tin-tuc.html">Tin tức &amp; Tuyển dụng</a></li>
                 <li><a href="lien-he.html">Liên hệ &amp; Bản đồ</a></li>
+                <li><a href="tai-khoan.html">Đăng nhập / Đăng ký</a></li>
               </ul>
             </div>
 

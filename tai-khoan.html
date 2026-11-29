@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập &amp; Đăng ký — Tâm Art Studio</title>
+  <meta name="description" content="Đăng nhập hoặc đăng ký tài khoản thành viên Tâm Art Club để theo dõi đơn đặt tranh Fanart, lưu địa chỉ giao hàng và nhận ưu đãi sưu tầm.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="page-banner" style="padding:48px 0 44px;">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="index.html">Trang Chủ</a>
+          <span>/</span>
+          <span id="acc-crumb">Đăng nhập &amp; Đăng ký</span>
+        </div>
+        <h1 id="acc-banner-title">Tài khoản thành viên Tâm Art Club</h1>
+        <p id="acc-banner-desc">Đăng nhập hoặc tạo tài khoản mới để tự động điền thông tin khi đặt tranh, lưu lịch sử đơn hàng và nhận ưu đãi cho các bộ sưu tập giới hạn.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container" id="account-root"></div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    (function () {
+      const AUTH = window.TamArtAuth;
+      const UI = window.TamArtUI;
+
+      const params = new URLSearchParams(window.location.search);
+      let activeAuthTab = params.get("tab") === "register" ? "register" : "login";
+      let activeMemberPanel = params.get("panel") === "orders" ? "orders" : "profile";
+
+      function initShell() {
+        UI.renderHeader("account");
+        UI.renderFooter();
+      }
+
+      function evaluateStrength(pwd) {
+        if (!pwd) return { pct: 0, color: "#D1C9BC", label: "Mật khẩu tối thiểu 6 ký tự" };
+        let score = 0;
+        if (pwd.length >= 6) score += 1;
+        if (pwd.length >= 9) score += 1;
+        if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) score += 1;
+        if (/\d/.test(pwd) || /[^A-Za-z0-9]/.test(pwd)) score += 1;
+        if (score <= 1) return { pct: 30, color: "#C84032", label: "Độ mạnh: Yếu" };
+        if (score === 2) return { pct: 60, color: "#C49A45", label: "Độ mạnh: Trung bình" };
+        return { pct: 100, color: "#276749", label: "Độ mạnh: Mạnh" };
+      }
+
+      function renderGuestView() {
+        document.getElementById("acc-crumb").textContent =
+          activeAuthTab === "register" ? "Đăng ký" : "Đăng nhập";
+        document.getElementById("acc-banner-title").textContent =
+          "Tài khoản thành viên Tâm Art Club";
+        document.getElementById("acc-banner-desc").textContent =
+          "Đăng nhập hoặc tạo tài khoản mới để tự động điền thông tin đặt tranh, theo dõi yêu cầu Commission và ưu tiên đặt bản in Limited Edition.";
+
+        const root = document.getElementById("account-root");
+        root.innerHTML = `
+          <div class="auth-grid">
+            <!-- Left: Club Benefits + Gallery Showcase -->
+            <div>
+              <div class="gallery-showcase" style="margin-bottom:28px;">
+                <img src="assets/images/hero-studio.jpg" alt="Không gian phòng tranh Tâm Art Studio" class="gallery-showcase__img">
+                <div class="gallery-showcase__caption">
+                  <span>TÂM ART CLUB</span>
+                  <span>ƯU ĐÃI SƯU TẦM</span>
+                </div>
+              </div>
+
+              <div class="eyebrow">Quyền lợi thành viên</div>
+              <h2 style="font-size:1.65rem;margin-bottom:10px;">Trải nghiệm đặt tranh nhanh &amp; đặc quyền triển lãm</h2>
+              <ul class="auth-perks">
+                <li>
+                  <span class="auth-perks__num">01</span>
+                  <span><strong>Giảm ngay 10%</strong> cho đơn đặt in Art Print Fine Art đầu tiên của thành viên mới.</span>
+                </li>
+                <li>
+                  <span class="auth-perks__num">02</span>
+                  <span><strong>Tự động điền thông tin</strong> Họ tên, Email, SĐT khi đặt hàng hoặc gửi yêu cầu vẽ Commission.</span>
+                </li>
+                <li>
+                  <span class="auth-perks__num">03</span>
+                  <span><strong>Lưu trữ lịch sử đơn tranh</strong> giúp dễ dàng tra cứu mã đơn và tiến độ đóng khung.</span>
+                </li>
+                <li>
+                  <span class="auth-perks__num">04</span>
+                  <span><strong>Nhận vé mời sớm</strong> tham dự các buổi workshop màu nước &amp; triển lãm Fanart tại Quận 1.</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Right: Tabbed Login / Register Card -->
+            <div class="form-card">
+              <div class="auth-tabs" role="tablist">
+                <button type="button" class="auth-tab ${activeAuthTab === "login" ? "is-active" : ""}" data-auth-tab="login" role="tab" aria-selected="${activeAuthTab === "login"}">
+                  Đăng nhập
+                </button>
+                <button type="button" class="auth-tab ${activeAuthTab === "register" ? "is-active" : ""}" data-auth-tab="register" role="tab" aria-selected="${activeAuthTab === "register"}">
+                  Đăng ký tài khoản
+                </button>
+              </div>
+
+              ${
+                activeAuthTab === "login"
+                  ? `
+                <h2 style="font-size:1.55rem;margin-bottom:6px;">Chào mừng quay trở lại</h2>
+                <p style="font-size:0.9rem;color:var(--ink-secondary);margin-bottom:22px;">
+                  Nhập email và mật khẩu để truy cập hồ sơ Tâm Art Club của bạn.
+                </p>
+
+                <form id="login-form" novalidate>
+                  <div class="form-group">
+                    <label class="form-label" for="login-email">Email <span class="req">*</span></label>
+                    <input type="email" id="login-email" class="form-control" placeholder="khachhang@tamartstudio.vn" autocomplete="email" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="login-password">Mật khẩu <span class="req">*</span></label>
+                    <div class="password-wrap">
+                      <input type="password" id="login-password" class="form-control" placeholder="Nhập mật khẩu" autocomplete="current-password" required>
+                      <button type="button" class="password-toggle" data-toggle-pwd="login-password">Hiện</button>
+                    </div>
+                  </div>
+
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;font-size:0.86rem;">
+                    <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--ink-secondary);">
+                      <input type="checkbox" id="login-remember" checked>
+                      <span>Ghi nhớ đăng nhập</span>
+                    </label>
+                    <button type="button" id="switch-to-reg" style="border:none;background:none;color:var(--accent-vermilion);font-weight:600;cursor:pointer;padding:0;">
+                      Chưa có tài khoản?
+                    </button>
+                  </div>
+
+                  <button type="submit" class="btn btn--primary btn--full">Đăng nhập ngay</button>
+                  <div id="login-alert" class="form-alert" role="status" aria-live="polite"></div>
+                </form>
+
+                <div class="demo-box">
+                  <p>
+                    <strong>Tài khoản trải nghiệm nhanh:</strong><br>
+                    Email: <code>khachhang@tamartstudio.vn</code> • Mật khẩu: <code>123456</code>
+                  </p>
+                  <button type="button" class="btn btn--outline btn--sm" id="fill-demo-btn">Điền nhanh</button>
+                </div>
+              `
+                  : `
+                <h2 style="font-size:1.55rem;margin-bottom:6px;">Tạo tài khoản mới</h2>
+                <p style="font-size:0.9rem;color:var(--ink-secondary);margin-bottom:22px;">
+                  Chỉ mất 30 giây để trở thành thành viên Tâm Art Studio.
+                </p>
+
+                <form id="register-form" novalidate>
+                  <div class="form-group">
+                    <label class="form-label" for="reg-name">Họ và tên <span class="req">*</span></label>
+                    <input type="text" id="reg-name" class="form-control" placeholder="Ví dụ: Trần Minh Quân" autocomplete="name" required>
+                  </div>
+
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label class="form-label" for="reg-email">Email <span class="req">*</span></label>
+                      <input type="email" id="reg-email" class="form-control" placeholder="ban@email.com" autocomplete="email" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="reg-phone">Số điện thoại <span class="req">*</span></label>
+                      <input type="tel" id="reg-phone" class="form-control" placeholder="09xx xxx xxx" autocomplete="tel" required>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="reg-password">Mật khẩu <span class="req">*</span></label>
+                    <div class="password-wrap">
+                      <input type="password" id="reg-password" class="form-control" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password" required>
+                      <button type="button" class="password-toggle" data-toggle-pwd="reg-password">Hiện</button>
+                    </div>
+                    <div class="strength-meter"><div class="strength-meter__bar" id="pwd-strength-bar"></div></div>
+                    <span class="strength-label" id="pwd-strength-label">Mật khẩu tối thiểu 6 ký tự</span>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="reg-confirm">Xác nhận mật khẩu <span class="req">*</span></label>
+                    <div class="password-wrap">
+                      <input type="password" id="reg-confirm" class="form-control" placeholder="Nhập lại mật khẩu" autocomplete="new-password" required>
+                      <button type="button" class="password-toggle" data-toggle-pwd="reg-confirm">Hiện</button>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label style="display:flex;align-items:flex-start;gap:10px;font-size:0.85rem;color:var(--ink-secondary);cursor:pointer;">
+                      <input type="checkbox" id="reg-terms" style="margin-top:4px;" checked>
+                      <span>Tôi đồng ý với chính sách thành viên và cho phép Tâm Art Studio lưu thông tin đặt tranh trên trình duyệt này.</span>
+                    </label>
+                  </div>
+
+                  <button type="submit" class="btn btn--primary btn--full">Hoàn tất đăng ký</button>
+                  <div id="register-alert" class="form-alert" role="status" aria-live="polite"></div>
+                </form>
+              `
+              }
+            </div>
+          </div>
+        `;
+
+        // Bind tab switch
+        root.querySelectorAll("[data-auth-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeAuthTab = btn.getAttribute("data-auth-tab");
+            renderGuestView();
+          });
+        });
+
+        // Password visibility toggles
+        root.querySelectorAll("[data-toggle-pwd]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const input = document.getElementById(btn.getAttribute("data-toggle-pwd"));
+            if (!input) return;
+            const show = input.type === "password";
+            input.type = show ? "text" : "password";
+            btn.textContent = show ? "Ẩn" : "Hiện";
+          });
+        });
+
+        if (activeAuthTab === "login") {
+          document.getElementById("switch-to-reg").addEventListener("click", () => {
+            activeAuthTab = "register";
+            renderGuestView();
+          });
+
+          document.getElementById("fill-demo-btn").addEventListener("click", () => {
+            document.getElementById("login-email").value = "khachhang@tamartstudio.vn";
+            document.getElementById("login-password").value = "123456";
+            UI.showToast("Đã điền sẵn tài khoản Demo — nhấn Đăng nhập ngay!");
+          });
+
+          document.getElementById("login-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const alertBox = document.getElementById("login-alert");
+            const res = await AUTH.login({
+              email: document.getElementById("login-email").value,
+              password: document.getElementById("login-password").value,
+              remember: document.getElementById("login-remember").checked
+            });
+            if (!res.ok) {
+              alertBox.className = "form-alert is-error";
+              alertBox.textContent = res.error;
+              return;
+            }
+            UI.showToast(`Chào mừng ${res.user.name} quay trở lại!`);
+            initShell();
+            renderPage();
+          });
+        } else {
+          const pwdInput = document.getElementById("reg-password");
+          const bar = document.getElementById("pwd-strength-bar");
+          const label = document.getElementById("pwd-strength-label");
+          pwdInput.addEventListener("input", () => {
+            const st = evaluateStrength(pwdInput.value);
+            bar.style.width = st.pct + "%";
+            bar.style.backgroundColor = st.color;
+            label.textContent = st.label;
+          });
+
+          document.getElementById("register-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const alertBox = document.getElementById("register-alert");
+            const pwd = pwdInput.value;
+            const confirm = document.getElementById("reg-confirm").value;
+            const agreed = document.getElementById("reg-terms").checked;
+
+            if (!agreed) {
+              alertBox.className = "form-alert is-error";
+              alertBox.textContent = "Vui lòng tích đồng ý chính sách thành viên trước khi đăng ký.";
+              return;
+            }
+            if (pwd !== confirm) {
+              alertBox.className = "form-alert is-error";
+              alertBox.textContent = "Mật khẩu xác nhận không khớp. Vui lòng nhập lại.";
+              return;
+            }
+
+            const res = await AUTH.register({
+              name: document.getElementById("reg-name").value,
+              email: document.getElementById("reg-email").value,
+              phone: document.getElementById("reg-phone").value,
+              password: pwd
+            });
+
+            if (!res.ok) {
+              alertBox.className = "form-alert is-error";
+              alertBox.textContent = res.error;
+              return;
+            }
+
+            UI.showToast(`Đăng ký thành công! Chào mừng ${res.user.name} đến với Tâm Art Club.`);
+            initShell();
+            renderPage();
+          });
+        }
+      }
+
+      function renderMemberView(user) {
+        const orders = AUTH.getUserOrders();
+        document.getElementById("acc-crumb").textContent = "Hồ sơ thành viên";
+        document.getElementById("acc-banner-title").textContent = `Xin chào, ${user.name}`;
+        document.getElementById("acc-banner-desc").textContent =
+          "Quản lý thông tin cá nhân, địa chỉ giao tranh mặc định và theo dõi các yêu cầu đặt tranh của bạn tại Tâm Art Studio.";
+
+        const root = document.getElementById("account-root");
+        root.innerHTML = `
+          <div class="member-banner">
+            <div class="member-banner__identity">
+              <div class="member-avatar-lg">${AUTH.getInitials(user.name)}</div>
+              <div>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
+                  <h2 style="font-size:1.5rem;">${user.name}</h2>
+                  <span class="badge badge--gold">${user.tier}</span>
+                </div>
+                <div style="font-size:0.88rem;color:var(--ink-secondary);">
+                  ${user.email} • ${user.phone || "Chưa cập nhật SĐT"} • Tham gia ngày ${user.createdAt}
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <a href="san-pham.html" class="btn btn--primary btn--sm">Chọn thêm tranh Fanart</a>
+              <button type="button" class="btn btn--outline btn--sm" id="member-logout-btn">Đăng xuất</button>
+            </div>
+          </div>
+
+          <div class="layout-sidebar-left">
+            <aside class="sidebar-sticky">
+              <div class="sidebar-box">
+                <h3 class="sidebar-box__title" style="font-size:1.08rem;">Quản lý tài khoản</h3>
+                <ul class="cat-list">
+                  <li>
+                    <button type="button" class="${activeMemberPanel === "profile" ? "is-active" : ""}" data-panel="profile">
+                      <span>Thông tin cá nhân</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="${activeMemberPanel === "orders" ? "is-active" : ""}" data-panel="orders">
+                      <span>Lịch sử đặt tranh &amp; Yêu cầu</span>
+                      <span class="cat-count">${orders.length}</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="${activeMemberPanel === "security" ? "is-active" : ""}" data-panel="security">
+                      <span>Đổi mật khẩu</span>
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </aside>
+
+            <div id="member-panel-content"></div>
+          </div>
+        `;
+
+        document.getElementById("member-logout-btn").addEventListener("click", () => {
+          AUTH.logout();
+          UI.showToast("Bạn đã đăng xuất tài khoản.");
+          initShell();
+          renderPage();
+        });
+
+        root.querySelectorAll("[data-panel]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeMemberPanel = btn.getAttribute("data-panel");
+            renderMemberView(AUTH.getCurrentUser());
+          });
+        });
+
+        const panelEl = document.getElementById("member-panel-content");
+
+        if (activeMemberPanel === "profile") {
+          panelEl.innerHTML = `
+            <div class="form-card">
+              <div class="eyebrow">Hồ sơ thành viên</div>
+              <h3 style="font-size:1.45rem;margin-bottom:18px;">Cập nhật thông tin giao tranh</h3>
+              <form id="profile-form">
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label class="form-label" for="pf-name">Họ và tên</label>
+                    <input type="text" id="pf-name" class="form-control" value="${user.name}" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="pf-phone">Số điện thoại</label>
+                    <input type="tel" id="pf-phone" class="form-control" value="${user.phone || ""}" required>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pf-email">Email đăng nhập</label>
+                  <input type="email" id="pf-email" class="form-control" value="${user.email}" disabled style="opacity:0.72;">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pf-address">Địa chỉ nhận tranh mặc định</label>
+                  <input type="text" id="pf-address" class="form-control" value="${user.address || ""}" placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/TP">
+                </div>
+                <button type="submit" class="btn btn--primary">Lưu thay đổi</button>
+                <div id="profile-alert" class="form-alert" role="status"></div>
+              </form>
+            </div>
+          `;
+
+          document.getElementById("profile-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const res = AUTH.updateProfile({
+              name: document.getElementById("pf-name").value,
+              phone: document.getElementById("pf-phone").value,
+              address: document.getElementById("pf-address").value
+            });
+            const alertBox = document.getElementById("profile-alert");
+            if (!res.ok) {
+              alertBox.className = "form-alert is-error";
+              alertBox.textContent = res.error;
+              return;
+            }
+            alertBox.className = "form-alert is-success";
+            alertBox.textContent = "Đã lưu thông tin hồ sơ thành công!";
+            UI.showToast("Đã cập nhật hồ sơ thành viên.");
+            initShell();
+            renderMemberView(res.user);
+          });
+        } else if (activeMemberPanel === "orders") {
+          panelEl.innerHTML = `
+            <div class="form-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px;">
+                <div>
+                  <div class="eyebrow" style="margin-bottom:6px;">Lịch sử hoạt động</div>
+                  <h3 style="font-size:1.45rem;">Đơn đặt tranh &amp; Yêu cầu Commission (${orders.length})</h3>
+                </div>
+                <a href="lien-he.html" class="btn btn--outline btn--sm">+ Gửi yêu cầu mới</a>
+              </div>
+              ${
+                orders.length === 0
+                  ? `<p style="color:var(--ink-secondary);">Bạn chưa có đơn đặt tranh nào. Hãy chọn tác phẩm tại trang <a href="san-pham.html" style="color:var(--accent-vermilion);font-weight:600;">Sản phẩm</a> hoặc gửi yêu cầu vẽ tại trang <a href="lien-he.html" style="color:var(--accent-vermilion);font-weight:600;">Liên hệ</a>.</p>`
+                  : orders
+                      .map(
+                        (o) => `
+                  <div class="order-item">
+                    <div class="order-item__head">
+                      <span style="font-family:var(--font-mono);font-weight:700;font-size:0.86rem;">MÃ: ${o.id} • ${o.date}</span>
+                      <span class="badge badge--vermilion">${o.status}</span>
+                    </div>
+                    <div style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:4px;">${o.topic}</div>
+                    <div style="font-size:0.93rem;color:var(--ink-primary);font-weight:500;">${o.summary}</div>
+                  </div>
+                `
+                      )
+                      .join("")
+              }
+            </div>
+          `;
+        } else {
+          panelEl.innerHTML = `
+            <div class="form-card">
+              <div class="eyebrow">Bảo mật tài khoản</div>
+              <h3 style="font-size:1.45rem;margin-bottom:18px;">Đổi mật khẩu đăng nhập</h3>
+              <form id="pwd-form" novalidate>
+                <div class="form-group">
+                  <label class="form-label" for="old-pwd">Mật khẩu hiện tại <span class="req">*</span></label>
+                  <input type="password" id="old-pwd" class="form-control" required>
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label class="form-label" for="new-pwd">Mật khẩu mới <span class="req">*</span></label>
+                    <input type="password" id="new-pwd" class="form-control" placeholder="Tối thiểu 6 ký tự" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="new-pwd-confirm">Nhập lại mật khẩu mới <span class="req">*</span></label>
+                    <input type="password" id="new-pwd-confirm" class="form-control" required>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn--primary">Cập nhật mật khẩu</button>
+                <div id="pwd-alert" class="form-alert" role="status"></div>
+              </form>
+            </div>
+          `;
+
+          document.getElementById("pwd-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const alertBox = document.getElementById("pwd-alert");
+            const newPwd = document.getElementById("new-pwd").value;
+            const confirm = document.getElementById("new-pwd-confirm").value;
+            if (newPwd !== confirm) {
+              alertBox.className = "form-alert is-error";
+              alertBox.textContent = "Mật khẩu mới xác nhận không khớp.";
+              return;
+            }
+            const res = await AUTH.changePassword({
+              oldPassword: document.getElementById("old-pwd").value,
+              newPassword: newPwd
+            });
+            if (!res.ok) {
+              alertBox.className = "form-alert is-error";
+              alertBox.textContent = res.error;
+              return;
+            }
+            alertBox.className = "form-alert is-success";
+            alertBox.textContent = "Đổi mật khẩu thành công!";
+            UI.showToast("Đã cập nhật mật khẩu mới.");
+            e.target.reset();
+          });
+        }
+      }
+
+      async function renderPage() {
+        await AUTH.ensureDemoAccount();
+        const user = AUTH.getCurrentUser();
+        if (user) {
+          renderMemberView(user);
+        } else {
+          renderGuestView();
+        }
+      }
+
+      initShell();
+      renderPage();
+    })();
+  </script>
+</body>
+</html>
