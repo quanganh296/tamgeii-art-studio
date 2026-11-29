@@ -24,13 +24,9 @@ Website doanh nghiệp bán tranh vẽ Fanart, Art Print Giclée và dịch vụ
 
 ## Tự động Deploy lên Web bằng GitHub Pages
 
-Dự án đã tích hợp sẵn workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). Sau khi bạn tạo repo trống trên GitHub:
+Website triển khai trực tiếp từ nhánh `main` (thư mục `/ (root)`) của GitHub Pages:
 
-1. Đẩy code lên nhánh `main`:
-   ```bash
-   git remote add origin https://github.com/<USERNAME>/<TEN-REPO>.git
-   git push -u origin main
-   ```
-2. Vào **Settings → Pages** trên repository GitHub của bạn, tại mục **Build and deployment → Source** chọn **GitHub Actions**.
-3. Đợi ~30 giây để GitHub Actions hoàn tất — website sẽ online tại `https://<USERNAME>.github.io/<TEN-REPO>/`.
+- **Link website chính thức:** https://quanganh296.github.io/tamgeii-art-studio/
+- **Cách cập nhật web:** Mỗi khi chỉnh sửa nội dung và `git push origin main`, GitHub Pages sẽ tự động cập nhật bản mới trong ~30–60 giây.
+- File `.nojekyll` đã được đặt ở thư mục gốc giúp GitHub Pages phục vụ đầy đủ các file HTML, CSS, JS, hình ảnh và trang lỗi `404.html`.
 
